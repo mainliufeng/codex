@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 MAX_SKILL_NAME_LENGTH = 64
+MAX_SKILL_DESCRIPTION_LENGTH = 4096
 
 
 def validate_skill(skill_path):
@@ -82,10 +83,11 @@ def validate_skill(skill_path):
     if description:
         if "<" in description or ">" in description:
             return False, "Description cannot contain angle brackets (< or >)"
-        if len(description) > 1024:
+        if len(description) > MAX_SKILL_DESCRIPTION_LENGTH:
             return (
                 False,
-                f"Description is too long ({len(description)} characters). Maximum is 1024 characters.",
+                f"Description is too long ({len(description)} characters). "
+                f"Maximum is {MAX_SKILL_DESCRIPTION_LENGTH} characters.",
             )
 
     return True, "Skill is valid!"
