@@ -1281,6 +1281,31 @@ async fn enforces_length_limits() {
 }
 
 #[tokio::test]
+async fn keeps_short_description_limit_narrower_than_description() {
+    let codex_home = tempfile::tempdir().expect("tempdir");
+    let skill_dir = codex_home.path().join("skills/demo");
+    fs::create_dir_all(&skill_dir).unwrap();
+    let description = "x".repeat(MAX_DESCRIPTION_LEN);
+    let too_long_short_description = "y".repeat(MAX_SHORT_DESCRIPTION_LEN + 1);
+    let contents = format!(
+        "---\nname: demo-skill\ndescription: {description}\nmetadata:\n  short-description: {too_long_short_description}\n---\n\n# Body\n"
+    );
+    fs::write(skill_dir.join(SKILLS_FILENAME), contents).unwrap();
+
+    let cfg = make_config(&codex_home).await;
+    let outcome = load_skills_for_test(&cfg);
+    assert_eq!(outcome.skills.len(), 0);
+    assert_eq!(outcome.errors.len(), 1);
+    assert!(
+        outcome.errors[0]
+            .message
+            .contains("invalid metadata.short-description"),
+        "expected short-description length error, got: {:?}",
+        outcome.errors
+    );
+}
+
+#[tokio::test]
 async fn loads_skills_from_repo_root() {
     let codex_home = tempfile::tempdir().expect("tempdir");
     let repo_dir = tempfile::tempdir().expect("tempdir");
